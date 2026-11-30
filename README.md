@@ -9,7 +9,6 @@
 
 - **기간:** 2026.08.16 – 2026.10.09
 - **형태:** 팀 프로젝트
-- **내 역할:** Flutter 클라이언트 초기 구축·목업 기반 화면 개편, 백엔드 청년정책 동기화·AI 카드 문구·카테고리 커스터마이징·비율 예산 주기 모델 담당. 커밋 14/75(백엔드 10/30, 클라이언트 4/45, 전체 브랜치 기준)
 - **진행 상태:** 동작하는 프로토타입
 - **저장소:** [financeApp_client](https://github.com/hyunsung213/financeApp_client) (앱) · [financeApp_backend](https://github.com/hyunsung213/financeApp_backend) (백엔드)
 - **이 저장소:** 백엔드
