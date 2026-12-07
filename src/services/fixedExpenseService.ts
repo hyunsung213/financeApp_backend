@@ -1,16 +1,10 @@
 import { FixedExpense, FixedExpenseOccurrence, Transaction } from '../models';
-import { Op } from 'sequelize';
 import { sequelize } from '../config/database';
 import { lastDayOfMonth, dateOnly } from '../utils/dates';
 import { AppError } from '../utils/errors';
 import { newId } from '../utils/ids';
 
 export class FixedExpenseService {
-  async reservedAmount(userId: string, startDate: Date, endDate: Date): Promise<number> {
-    const occurrences = await FixedExpenseOccurrence.findAll({ where: { dueDate: { [Op.gte]: dateOnly(startDate), [Op.lte]: dateOnly(endDate) }, status: 'SCHEDULED' }, include: [{ model: FixedExpense, as: 'fixedExpense', where: { userId }, required: true }] });
-    return occurrences.reduce((sum, occurrence) => sum + Number(occurrence.expectedAmount), 0);
-  }
-
   async create(userId: string, data: { categoryId: string; name: string; expectedAmount: number; billingDay: number; recurrenceType: 'MONTHLY' | 'YEARLY'; startDate: Date; endDate?: Date }) {
     return sequelize.transaction(async (transaction) => {
       const fixedExpense = await FixedExpense.create({ ...data, id: newId(), userId, expectedAmount: String(data.expectedAmount), startDate: dateOnly(data.startDate), endDate: data.endDate ? dateOnly(data.endDate) : null }, { transaction });

@@ -41,30 +41,6 @@ const collectPolicyRecords = (value: unknown): Array<Record<string, unknown>> =>
   return Object.values(value).flatMap(collectPolicyRecords);
 };
 
-const readValue = (record: Record<string, unknown>, aliases: string[]): string | undefined => {
-  const wanted = new Set(aliases.map(normalizeKey));
-  for (const [key, value] of Object.entries(record)) {
-    if (!wanted.has(normalizeKey(key))) continue;
-    if (typeof value === 'string' || typeof value === 'number') return String(value).trim() || undefined;
-    if (isRecord(value) && typeof value['#text'] === 'string') return value['#text'].trim() || undefined;
-  }
-  return undefined;
-};
-
-const readNumber = (record: Record<string, unknown>, aliases: string[]) => {
-  const value = readValue(record, aliases);
-  if (!value) return undefined;
-  const match = value.replace(/,/g, '').match(/-?\d+(?:\.\d+)?/);
-  return match ? Number(match[0]) : undefined;
-};
-
-const readDate = (record: Record<string, unknown>, aliases: string[]) => {
-  const value = readValue(record, aliases);
-  if (!value) return undefined;
-  const match = value.match(/(\d{4})\D?(\d{2})\D?(\d{2})/);
-  return match ? `${match[1]}-${match[2]}-${match[3]}` : undefined;
-};
-
 const parsePayload = (body: string, contentType: string | null): Record<string, unknown> => {
   const trimmed = body.trim();
   if (!trimmed) throw new AppError('YOUTH_POLICY_API_EMPTY_RESPONSE', 'Youth policy API returned an empty response', 502);

@@ -177,5 +177,8 @@ async function main() {
 }
 
 main()
-  .catch(() => { process.exitCode = 1; })
+  .catch((error) => {
+    console.error('[seed] Failed to seed database:', error);
+    process.exitCode = 1;
+  })
   .finally(() => sequelize.close());

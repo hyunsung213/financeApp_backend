@@ -2,6 +2,7 @@ import { Op } from 'sequelize';
 import { Policy, PolicyBookmark, PolicyCalendarEvent, User } from '../models';
 import { env } from '../config/env';
 import { AppError, notFound } from '../utils/errors';
+import { dateOnly } from '../utils/dates';
 import { newId } from '../utils/ids';
 import { fetchYouthPolicies, type YouthPolicySearchParams } from './youthPolicyApiService';
 import { generatePolicyPresentation, policyPresentationSourceHash, withDeadlineLabel, POLICY_PRESENTATION_VERSION } from './policyPresentationService';
@@ -88,15 +89,50 @@ const regionMatches = (policyRegion: string | null, userRegion: string) => {
 };
 
 export class PolicyService {
-  async list(filters: { category?: string; region?: string; age?: number; providerType?: string; keyword?: string; applicationStatus?: 'OPEN' | 'CLOSED' }) {
-    const today = new Date().toISOString().slice(0, 10); const where: any = {};
+  async list(filters: {
+    category?: string;
+    region?: string;
+    age?: number;
+    providerType?: string;
+    keyword?: string;
+    applicationStatus?: 'OPEN' | 'CLOSED';
+  }) {
+    const today = dateOnly(new Date());
+    const where: any = {};
+    const andConditions: any[] = [];
+
     if (filters.category) where.category = filters.category;
     if (filters.region) where.region = filters.region;
     if (filters.providerType) where.providerType = filters.providerType;
-    if (filters.keyword) where[Op.or] = [{ title: { [Op.iLike]: `%${filters.keyword}%` } }, { summary: { [Op.iLike]: `%${filters.keyword}%` } }];
-    if (filters.age !== undefined) where[Op.and] = [{ [Op.or]: [{ ageMin: null }, { ageMin: { [Op.lte]: filters.age } }] }, { [Op.or]: [{ ageMax: null }, { ageMax: { [Op.gte]: filters.age } }] }];
-    if (filters.applicationStatus === 'OPEN') where[Op.or] = [{ applicationEndDate: null }, { applicationEndDate: { [Op.gte]: today } }];
-    if (filters.applicationStatus === 'CLOSED') where.applicationEndDate = { [Op.lt]: today };
+    if (filters.keyword) {
+      andConditions.push({
+        [Op.or]: [
+          { title: { [Op.iLike]: `%${filters.keyword}%` } },
+          { summary: { [Op.iLike]: `%${filters.keyword}%` } },
+        ],
+      });
+    }
+    if (filters.age !== undefined) {
+      andConditions.push(
+        { [Op.or]: [{ ageMin: null }, { ageMin: { [Op.lte]: filters.age } }] },
+        { [Op.or]: [{ ageMax: null }, { ageMax: { [Op.gte]: filters.age } }] },
+      );
+    }
+    if (filters.applicationStatus === 'OPEN') {
+      andConditions.push({
+        [Op.or]: [
+          { applicationEndDate: null },
+          { applicationEndDate: { [Op.gte]: today } },
+        ],
+      });
+    }
+    if (filters.applicationStatus === 'CLOSED') {
+      where.applicationEndDate = { [Op.lt]: today };
+    }
+    if (andConditions.length > 0) {
+      where[Op.and] = andConditions;
+    }
+
     const policies = await Policy.findAll({ where, order: [['updatedAt', 'DESC']] });
     return policies.map((policy: any) => this.serialize(policy));
   }

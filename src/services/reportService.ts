@@ -1,7 +1,7 @@
 import { Op } from 'sequelize';
 import { BudgetCycleService } from './budgetCycleService';
 import { DailyBudgetService } from './dailyBudgetService';
-import { BudgetCycleAllocation, Category, Transaction } from '../models';
+import { Category, Transaction } from '../models';
 import { budgetCategoryName } from '../constants/budgetPlan';
 import { addDays, dateOnly, parseDateOnly } from '../utils/dates';
 

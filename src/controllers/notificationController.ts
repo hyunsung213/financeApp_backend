@@ -1,6 +1,5 @@
 import type { Request, Response } from 'express';
 import { NotificationService } from '../services/notificationService';
-import { jsonSafe } from '../utils/serialize';
 
 const service = new NotificationService();
 

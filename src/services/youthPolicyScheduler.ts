@@ -11,8 +11,9 @@ export function startYouthPolicyScheduler(policyService = new PolicyService()) {
     running = true;
     try {
       await policyService.syncAllFromYouthPolicyApi({ display: env.POLICY_SYNC_PAGE_SIZE });
-    } catch {
-      // The next scheduled run retries the synchronization.
+    } catch (error) {
+      // Log and allow the next scheduled run to retry synchronization.
+      console.error('[youthPolicyScheduler] Scheduled policy sync failed:', error);
     } finally {
       running = false;
     }

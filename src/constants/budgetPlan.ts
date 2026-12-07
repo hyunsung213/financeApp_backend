@@ -36,7 +36,6 @@ export const DEFAULT_BUDGET_PLAN: BudgetPlanItem[] = [
 ];
 
 export const budgetCategoryName = (categoryId: string) => categoryName.get(categoryId) ?? categoryId;
-export const isBudgetCategoryId = (categoryId: string): categoryId is BudgetCategoryId => (BUDGET_CATEGORY_IDS as readonly string[]).includes(categoryId);
 export const isExpenseBudgetCategory = (categoryId: string) => categoryId.startsWith('core.expense.');
 export const isDailySpendableBudgetCategory = (categoryId: string) => isExpenseBudgetCategory(categoryId) && categoryId !== CATEGORY_IDS.EXPENSE_FIXED;
 export const allocationTypeForCategory = (categoryId: string) => categoryId === CATEGORY_IDS.SAVING ? 'SAVING' : categoryId === CATEGORY_IDS.INVESTMENT ? 'INVESTMENT' : categoryId === CATEGORY_IDS.EXPENSE_FIXED ? 'FIXED_LIVING' : 'FLEXIBLE';
